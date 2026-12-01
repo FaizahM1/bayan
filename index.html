@@ -2,108 +2,216 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types bayan; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f1e6" id="themeColor">
+<meta name="description" content="spin an islamic topic, research it, present it. a free practice tool for halaqas, classrooms and anyone who wants to speak about their deen with confidence.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="bayan ⏾">
+<meta property="og:description" content="spin an islamic topic, research it, present it.">
+<meta property="og:url" content="https://faizahm1.github.io/bayan/">
+<meta property="og:image" content="https://faizahm1.github.io/bayan/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>bayan ⏾</title>
+<link rel="canonical" href="https://faizahm1.github.io/bayan/">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
-<div class="app">
+<svg class="pattern" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="lattice" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M26 26h28v28h-28z M40 20.2l19.8 19.8l-19.8 19.8l-19.8-19.8z M40 0v20.2 M40 59.8v20.2 M0 40h20.2 M59.8 40h20.2" fill="none" stroke="currentColor" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#lattice)"/>
+</svg>
+
+<div class="app" id="app" data-view="home">
 
   <header>
-    <h1>bayan ⏾</h1>
+    <h1>bayan <svg class="moon" viewBox="1 3 20 20" aria-hidden="true" focusable="false"><path d="M9.55 4.12A9 9 0 1 0 19.69 15.33A7.6 7.6 0 0 1 9.55 4.12Z" fill="currentColor"/></svg></h1>
     <p class="tagline">spin an islamic topic, research it, present it</p>
   </header>
 
-  <section class="mode-select" id="modeSelect">
-    <button class="mode-btn active" data-mode="research">deep research</button>
-    <button class="mode-btn" data-mode="cuff">off the cuff</button>
-  </section>
+  <main>
 
-  <div class="category-select" id="categorySelect">
-    <select id="categoryPicker" aria-label="category">
-      <option value="random" selected>random category</option>
-      <option value="prophets">prophets</option>
-      <option value="women">women in Islam</option>
-      <option value="namesOfAllah">99 names of Allah</option>
-      <option value="places">places</option>
-      <option value="events">battles and events</option>
-      <option value="concepts">concepts</option>
-      <option value="history">history and scholars</option>
-    </select>
-  </div>
+    <section class="view home" id="homeView">
+      <h2 class="sr-only" tabindex="-1">pick a topic</h2>
 
-  <section class="card" id="topicCard">
-    <p class="label">your topic</p>
-    <h2 id="topicText">spin to get a topic</h2>
-    <p class="category-tag" id="categoryLabel"></p>
-    <button id="spinBtn" class="primary-btn">spin</button>
-    <div class="topic-actions hidden" id="topicActions">
-      <button id="startBtn" class="primary-btn">start</button>
-      <button id="respinBtn" class="ghost-btn">respin</button>
-    </div>
-  </section>
+      <div class="mode-select" id="modeSelect" data-mode="research" role="group" aria-label="mode">
+        <button class="mode-btn" data-mode="research" aria-pressed="true">deep research</button>
+        <button class="mode-btn" data-mode="cuff" aria-pressed="false">off the cuff</button>
+      </div>
+      <p class="mode-note" id="modeNote">5 min to research, 2 min to present</p>
 
-  <section class="timer-section hidden" id="timerSection">
-    <p class="phase-label" id="phaseLabel">research</p>
-    <p class="topic-reminder" id="topicReminder"></p>
-    <p class="category-tag" id="timerCategoryLabel"></p>
-    <div class="timer-ring">
-      <svg viewBox="0 0 200 200">
-        <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
-        <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="90"></circle>
+      <label class="select-wrap">
+        <span class="sr-only">category</span>
+        <select id="categoryPicker"></select>
+      </label>
+
+      <div class="card topic-card" id="topicCard">
+        <div class="card-top">
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 5h14v14h-14z M12 2.1l9.9 9.9l-9.9 9.9l-9.9-9.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          </svg>
+          <p class="eyebrow" id="topicEyebrow">your topic</p>
+        </div>
+        <div class="topic-face empty" id="topicFace">
+          <p class="topic-arabic hidden" id="topicArabic" lang="ar" dir="rtl"></p>
+          <p class="topic-title" id="topicTitle">spin to get a topic</p>
+          <p class="topic-sub" id="topicSub">347 topics · 12 categories</p>
+          <p class="category-tag" id="categoryTag"></p>
+        </div>
+        <button class="primary-btn" id="spinBtn">spin</button>
+        <div class="topic-actions hidden" id="topicActions">
+          <button class="primary-btn" id="startBtn">start</button>
+          <button class="ghost-btn" id="respinBtn">respin</button>
+        </div>
+        <p class="kbd-hint">space to spin · enter to start</p>
+      </div>
+
+      <div class="settings">
+        <div class="setting" id="researchSetting">
+          <p class="setting-label" id="researchLabel">research</p>
+          <div class="chips" id="researchChips" role="group" aria-labelledby="researchLabel">
+            <button class="chip" data-seconds="180">3 min</button>
+            <button class="chip" data-seconds="300">5 min</button>
+            <button class="chip" data-seconds="600">10 min</button>
+          </div>
+        </div>
+        <div class="setting">
+          <p class="setting-label" id="speakLabel">present</p>
+          <div class="chips" id="speakChips" role="group" aria-labelledby="speakLabel">
+            <button class="chip" data-seconds="60">1 min</button>
+            <button class="chip" data-seconds="120">2 min</button>
+            <button class="chip" data-seconds="180">3 min</button>
+            <button class="chip" data-seconds="300">5 min</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view card timer-section hidden" id="timerView" data-phase="research">
+      <p class="eyebrow phase-label" id="phaseLabel">research</p>
+      <h2 class="timer-topic" id="timerTopic" tabindex="-1"></h2>
+      <p class="category-tag" id="timerCategory"></p>
+
+      <div class="timer-ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" class="stop-a"/>
+              <stop offset="1" class="stop-b"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="100" cy="100" r="90"/>
+          <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="90"/>
+        </svg>
+        <p class="timer-text" id="timerText" role="timer">5:00</p>
+      </div>
+
+      <div class="timer-controls">
+        <button class="ghost-btn" id="pauseBtn">pause</button>
+        <button class="ghost-btn" id="skipBtn">done researching</button>
+        <button class="ghost-btn quiet" id="quitBtn">quit</button>
+      </div>
+
+      <div class="panel" id="linksPanel">
+        <p class="panel-label">look it up</p>
+        <div class="links">
+          <a class="link-btn" id="quranLink" href="https://quran.com" target="_blank" rel="noopener noreferrer">qur'an</a>
+          <a class="link-btn" id="hadithLink" href="https://sunnah.com" target="_blank" rel="noopener noreferrer">hadith</a>
+          <a class="link-btn" id="wikiLink" href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">wikipedia</a>
+        </div>
+        <p class="fine">real sources only. no ai :)</p>
+      </div>
+
+      <div class="panel" id="planPanel">
+        <p class="panel-label">talk plan</p>
+        <ol class="plan">
+          <li>hook them in one line</li>
+          <li>explain it simply</li>
+          <li>bring one ayah, hadith or fact</li>
+          <li>end with why it matters today</li>
+        </ol>
+      </div>
+
+      <div class="panel" id="notesPanel">
+        <label class="panel-label" for="notesInput">notes</label>
+        <textarea id="notesInput" rows="4" maxlength="2000" autocomplete="off" placeholder="jot down the points you want to hit"></textarea>
+        <p class="fine">your notes show up while you present. bayan never saves or sends them.</p>
+      </div>
+
+      <div class="panel hidden" id="notesView">
+        <p class="panel-label">your notes</p>
+        <p class="talk-notes" id="talkNotes"></p>
+      </div>
+    </section>
+
+    <section class="view card ready hidden" id="readyView">
+      <p class="eyebrow">research time's up</p>
+      <h2 id="readyHeading" tabindex="-1">close your tabs and take a breath</h2>
+      <p class="ready-topic" id="readyTopic"></p>
+      <button class="primary-btn" id="readyBtn">i'm ready</button>
+      <div class="ready-actions">
+        <button class="ghost-btn" id="moreBtn">1 more minute</button>
+        <button class="ghost-btn quiet" id="readyQuit">quit</button>
+      </div>
+    </section>
+
+    <section class="view card done hidden" id="doneView">
+      <svg class="big-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M5 5h14v14h-14z M12 2.1l9.9 9.9l-9.9 9.9l-9.9-9.9z" fill="currentColor"/>
       </svg>
-      <span class="timer-text" id="timerText">05:00</span>
-    </div>
-    <div class="timer-controls">
-      <button id="pauseBtn" class="ghost-btn">pause</button>
-      <button id="skipBtn" class="ghost-btn">skip</button>
-    </div>
-  </section>
+      <h2 id="doneHeading" tabindex="-1">time's up</h2>
+      <p class="done-message" id="doneMessage">nicely done</p>
+      <p class="done-topic" id="doneTopic"></p>
+      <p class="done-stats" id="doneStats"></p>
+      <div class="done-actions">
+        <button class="primary-btn" id="againBtn">go again</button>
+        <button class="ghost-btn" id="shareBtn">challenge a friend</button>
+      </div>
+    </section>
 
-  <section class="done hidden" id="doneSection">
-    <h2>time's up</h2>
-    <p id="doneMessage">nicely done</p>
-    <button id="againBtn" class="primary-btn">go again</button>
-  </section>
+  </main>
 
-  <div class="bottom-bar">
-    <div class="duration-settings" id="durationSettings">
-      <label id="researchDurationWrapper">
-        research
-        <select id="researchDuration">
-          <option value="180">3 min</option>
-          <option value="300" selected>5 min</option>
-          <option value="600">10 min</option>
-        </select>
-      </label>
-      <label>
-        speak
-        <select id="speakDuration">
-          <option value="60">1 min</option>
-          <option value="120" selected>2 min</option>
-        </select>
-      </label>
-    </div>
+  <footer>
+    <p class="stats" id="statsLine"></p>
     <div class="toggle-settings">
-      <button id="muteToggle" class="pill-btn">mute</button>
-      <button id="themeToggle" class="pill-btn">night mode</button>
-      <button id="rulesToggle" class="pill-btn">rules</button>
+      <button class="pill-btn" id="muteToggle">mute</button>
+      <button class="pill-btn" id="themeToggle">night mode</button>
+      <button class="pill-btn" id="rulesToggle">how it works</button>
     </div>
-  </div>
+  </footer>
 
-  <div class="modal-overlay hidden" id="rulesOverlay">
-    <div class="modal-box">
-      <h3>rules</h3>
-      <p><strong>deep research</strong>: you have 5 minutes to research the topic using credible sources, no AI, and then present it.</p>
-      <p><strong>off the cuff</strong>: you have to speak freely on the topic from what you already know.</p>
-      <p class="thank-you">thank you for using my site :)</p>
-      <button id="closeRules" class="ghost-btn">close</button>
-    </div>
-  </div>
+  <p class="sr-only" id="statusLine" role="status" aria-live="polite"></p>
 
 </div>
+
+<dialog id="rulesDialog" aria-labelledby="rulesTitle">
+  <div class="modal-box">
+    <h3 id="rulesTitle">how it works</h3>
+    <p><strong>deep research</strong>: spin a topic, research it with real sources (qur'an, hadith, books, trusted sites, no ai), then present what you learned.</p>
+    <p><strong>off the cuff</strong>: no prep. you get a 3 second countdown, then talk from what you already know.</p>
+    <p><strong>tip</strong>: one clear point, one piece of evidence, one takeaway. that's a whole talk.</p>
+    <p class="fine">topics are prompts to learn from, not rulings. for fiqh questions, ask someone qualified.</p>
+    <p class="shortcuts">space: spin or pause · enter: start · →: skip</p>
+    <p class="thank-you">thank you for using my site :)</p>
+    <button class="ghost-btn" id="closeRules">close</button>
+  </div>
+</dialog>
+
+<noscript><p class="noscript">bayan needs javascript to spin topics.</p></noscript>
 <script src="script.js"></script>
 </body>
 </html>
